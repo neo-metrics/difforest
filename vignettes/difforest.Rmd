@@ -169,6 +169,31 @@ generated the data does about as well (3 of 24 against 4 of 24), so the
 excess does not come from the matching score. With 24 data sets these
 rates are rough: one data set is 4.2%.
 
+### A shorter test
+
+Wolandt and Kraus (2026, p. 14) studied tests of twelve items. A third set
+of simulations repeated the two-parameter logistic design above with 12
+items, uniform DIF of 0.6 logits on items 1 and 2, and impact of one
+standard deviation (difforest 0.1.1, R 4.3.3, ranger 0.16.0).
+
+| Condition | Rule or matching score | False flags (per item) | Data sets with any false flag | Power |
+|---|---|---|---|---|
+| Impact, no DIF (48 data sets) | Baseline | 68% | 100% | |
+| | Permutation, unadjusted, weighted score | 6.6% | | |
+| | Permutation, maxT, weighted score | 1.4% | 17% (8 of 48) | |
+| Impact, no DIF (24 of the 48 data sets) | Permutation, maxT, generating ability | 1.0% | 12.5% (3 of 24) | |
+| Impact, DIF (24 data sets, purified) | Baseline | 70% | 100% | 96% |
+| | Permutation, maxT, weighted score | 0.4% | 4.2% | 48% |
+
+With 12 items the maxT rule still keeps false flags per item near 1%, but
+8 of 48 data sets without DIF had at least one, well above the nominal 5%.
+Matching on the generating ability lowers this only a little (3 of 24
+against 4 of 24 on the same data). The likely reason is that with 12 items
+the matching score is cut into only 13 strata, which leave part of the
+ability difference inside each stratum. With short tests, a single flag
+from the permutation rule deserves more caution than the nominal 5%
+suggests.
+
 ## Written report
 
 `dif_report()` writes the data, settings, results and sources in Markdown,
