@@ -1,0 +1,34 @@
+Package: difforest
+Type: Package
+Title: Random Forest Detection of Differential Item Functioning with a
+        Score-Matched Permutation Null
+Version: 0.1.1
+Authors@R: person("Febrian", "Solikhin", role = c("aut", "cre"),
+    email = "febriansolikhin.2023@student.uny.ac.id")
+Description: Detects differential item functioning (DIF) with the random
+    forest and permutation importance approach of Kraus, Wild and Hilbert
+    (2024) <doi:10.1177/01466216241238744>: a forest predicts group
+    membership from the item responses, an ability estimate and a random
+    Bernoulli baseline, and an item is flagged when its importance exceeds
+    that of the baseline. Because that rule can flag too many items when
+    groups differ in ability (impact), the package adds a null distribution
+    built by permuting group labels within strata of the matching score, in
+    the spirit of the conditional permutation scheme of Strobl et al.
+    (2008) <doi:10.1186/1471-2105-9-307>. This keeps impact intact but
+    removes any group effect on an item beyond the matching score. The
+    matching score can be a first-component weighted score (default), the
+    sum score or any score the user supplies (such as an IRT ability
+    estimate). The test gives item-level p-values, adjusted for multiple testing, with optional
+    purification of the matching score. Includes a data generator with
+    known DIF and impact, plots and a written report that cites its sources
+    with page numbers and original statements.
+License: GPL (>= 3)
+URL: https://github.com/neo-metrics/difforest
+BugReports: https://github.com/neo-metrics/difforest/issues
+Encoding: UTF-8
+Depends: R (>= 4.0.0)
+Imports: ranger, stats, graphics, utils
+Suggests: randomForest, knitr, rmarkdown, testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+RoxygenNote: 7.3.1

@@ -1,0 +1,204 @@
+---
+title: "Random forest DIF detection with difforest"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Random forest DIF detection with difforest}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6,
+                      fig.height = 5)
+```
+
+## What the package does
+
+Kraus, Wild and Hilbert (2024) proposed to detect differential item
+functioning (DIF) with a random forest that predicts group membership from
+the item responses, an ability estimate and a random Bernoulli variable. An
+item that helps the forest tell the groups apart more than the random
+variable does is flagged. In their words, the item is unfair "whenever its
+importance exceeded the importance of the random variable" (p. 175).
+
+The same article notes that "the fpr exceeded the desirably threshold of
+five percent, when person parameters were included" (p. 177). The reason is
+impact. When the groups differ in ability, every item says something about
+ability beyond a single, error-laden ability estimate, so every item helps a
+little to predict group. Strobl et al. (2008, Results) describe the general
+problem: under the usual permutation scheme "the importance scores of the
+correlated predictor variables are highly overestimated".
+
+`difforest` keeps the Kraus et al. rule (the *baseline rule*) and adds a
+*matched permutation rule*. Group labels are shuffled only among examinees
+with the same matching score, the forest is refitted, and this is repeated
+many times. The shuffled data keep the ability difference between the
+groups, but no item tells anything about group beyond the matching score.
+An item is flagged when its observed importance is larger than almost all
+of the importances it gets in the shuffled data. This mirrors the
+Mantel-Haenszel idea of comparing examinees "grouped by raw score" (Linacre
+& Wright, 1987, p. 14) and the conditional permutation of Strobl et al.
+(2008, Section 2.5), which permutes "only within groups of observations
+with Z = z".
+
+## An example with impact
+
+The focal group is one standard deviation lower in ability, and items 1 to 4
+are harder for the focal group.
+
+```{r example}
+library(difforest)
+d <- sim_dif(n = c(400, 400), n_items = 12, dif_items = 1:4,
+             dif_size = 0.8, impact = 1, seed = 42)
+d$dif_items
+```
+
+The default settings follow Kraus et al. (500 trees, ten forests, mtry the
+square root of the number of predictors) and use 199 shuffled data sets.
+To keep this vignette quick, the call below uses fewer.
+
+```{r fit}
+fit <- difforest(d$items, d$group, n_rep = 5, n_perm = 49,
+                 num_trees = 300, seed = 42,
+                 verbose = FALSE)
+fit
+```
+
+```{r summary}
+summary(fit)
+```
+
+The ability predictor has by far the largest importance: the groups differ
+in ability, which is impact and not DIF. The baseline rule flags many of
+the DIF-free items, while the permutation rule keeps to the items that
+carry group information beyond the matching score.
+
+```{r plot}
+plot(fit)
+```
+
+The grey band is the baseline's interval, the short vertical marks are the
+null thresholds, and filled dots are items flagged by the permutation rule.
+
+## Settings that matter
+
+- `ability`: the total score by default. Under the Rasch model the total
+  score orders examinees as the ability estimate does, and a forest only
+  uses order. For other models, pass WLE or EAP estimates from your IRT
+  program.
+- `matching`: the score that defines the strata. `"weighted"` (default)
+  weights items by their loading on the first principal component, `"sum"`
+  is the total score, and a numeric vector (for example ability estimates)
+  is used as given. Under the two-parameter model the total score is not
+  sufficient for ability, so it leaves some ability information in the
+  items; the weighted score leaves less (see the simulation below).
+- `purify`: removes flagged items from the matching score and rebuilds the
+  null until the flagged set settles.
+- `p_adjust`: `"maxT"` (default) controls the familywise error rate with
+  the single-step maxT procedure; see Ge, Dudoit and Speed (2003, p. 12 of
+  the technical report), where "Strong control of the FWER also holds under
+  the assumption of subset pivotality". Holm and Benjamini-Hochberg need many
+  more shuffled data sets, because the smallest attainable p-value is
+  1 / (`n_perm` + 1).
+- `null_trees`: trees per forest in the null, `num_trees` by default. The
+  observed importance is a mean over `n_rep` forests and varies less than
+  the importance from one null forest, so the default test is somewhat
+  conservative. Setting `null_trees = num_trees * n_rep` removes this at
+  about `n_rep` times the run time.
+
+## How well the two rules work: a small simulation
+
+The numbers below come from small simulations run while the package was
+written (R 4.3.3, ranger 0.16.0). They are a check that the code does what
+it should, not a full study. Data followed the two-parameter logistic
+model with 20 items, 500 examinees per group, discriminations between 0.8
+and 2, and uniform DIF of 0.6 logits on items 1 to 4. With impact, the
+focal group's mean ability was one standard deviation lower. Each fit used
+ten forests of 500 trees and 99 shuffled data sets with 500 trees each.
+
+| Condition | Rule | False flags (per item) | Data sets with any false flag | Power |
+|---|---|---|---|---|
+| No impact, no DIF (12 data sets) | Baseline | 13% | 67% | |
+| | Permutation, unadjusted, total score | 5% | 67% | |
+| | Permutation, maxT, total score | 0.4% | 8% | |
+| Impact, no DIF (24 data sets) | Baseline | 73% | 100% | |
+| | Permutation, maxT, total score | | 12.5% | |
+| | Permutation, maxT, weighted score | | 4.2% | |
+| Impact, DIF (16 data sets, purified) | Baseline | 60% | | 98% |
+| | Permutation, maxT, total score | 0% | 0% | 50% |
+| | Permutation, maxT, weighted score | 0.4% | 6.2% | 48% |
+
+Three points follow. The baseline rule flags most DIF-free items when the
+groups differ in ability, as Kraus et al. (2024, p. 177) and Wolandt and Kraus
+(2026) reported. The permutation rule with maxT adjustment keeps false
+flags rare. Under the two-parameter model the total score is not a
+sufficient statistic, so matching on it still lets some false flags through
+under impact; the weighted score brings the rate of data sets with any
+false flag close to the nominal 5% at almost no cost in power, which is why
+`"weighted"` is the default. With 24 and 16 data sets these rates are
+rough: one data set is 4.2% or 6.2%. The permutation rule detects fewer of
+the DIF items than the baseline rule, so with moderate DIF (0.6 logits) and
+500 examinees per group an item that is not flagged is not shown to be free
+of DIF.
+
+### Polytomous items
+
+A second set of simulations used the graded response model with 20 items
+scored in five ordered categories (1 to 5), discriminations between 0.8 and
+2, item locations between -1.5 and 1.5 with category steps at -1.5, -0.5,
+0.5 and 1.5, and otherwise the same design. DIF shifted all thresholds of
+items 1 to 4 by 0.6 for the focal group. Since version 0.1.1 the matching
+strata for such items are as fine as the values the total score can take
+(here 81); version 0.1.0 used 21 bins whatever the item scores.
+
+| Condition | Rule or matching score | False flags (per item) | Data sets with any false flag | Power |
+|---|---|---|---|---|
+| Impact, no DIF (24 data sets) | Baseline | 92% | 100% | |
+| | Permutation, unadjusted, weighted score | 5% | | |
+| | Permutation, maxT, weighted score | 0.8% | 17% | |
+| | Permutation, maxT, total score | 0.8% | 17% | |
+| | Permutation, maxT, generating ability | 0.6% | 12.5% | |
+| | Permutation, maxT, weighted score, version 0.1.0 strata | 0.6% | 12.5% | |
+| Impact, DIF (16 data sets, purified) | Baseline | 82% | | 100% |
+| | Permutation, maxT, weighted score | 0.4% | 6.2% | 64% |
+
+The unadjusted test holds its nominal 5% per item, and the maxT rule keeps
+false flags per item below 1%. The share of data sets with any false flag
+is higher than for dichotomous items, but matching on the ability that
+generated the data does about as well (3 of 24 against 4 of 24), so the
+excess does not come from the matching score. With 24 data sets these
+rates are rough: one data set is 4.2%.
+
+## Written report
+
+`dif_report()` writes the data, settings, results and sources in Markdown,
+with the page and the original statement for each source.
+
+```{r report}
+cat(head(dif_report(fit), 18), sep = "\n")
+```
+
+## References
+
+Ge, Y., Dudoit, S., & Speed, T. P. (2003). Resampling-based multiple testing
+for microarray data analysis. *TEST, 12*(1), 1-77.
+
+Kraus, E. B., Wild, J., & Hilbert, S. (2024). Using interpretable machine
+learning for differential item functioning detection in psychometric tests.
+*Applied Psychological Measurement, 48*(4-5), 167-186.
+
+Linacre, J. M., & Wright, B. D. (1987). *Item bias: Mantel-Haenszel and the
+Rasch model* (MESA Memorandum No. 39). University of Chicago.
+
+Wolandt, K., & Kraus, E. B. (2026). Unpacking random forest-based detection of
+differential item functioning (DIF): The roles of DIF and item impact
+effect sizes and factor correlation [Preprint]. PsyArXiv.
+https://doi.org/10.31234/osf.io/nw4ku_v1
+
+Strobl, C., Boulesteix, A.-L., Kneib, T., Augustin, T., & Zeileis, A.
+(2008). Conditional variable importance for random forests. *BMC
+Bioinformatics, 9*, 307.
+
+Wright, M. N., & Ziegler, A. (2017). ranger: A fast implementation of random
+forests for high dimensional data in C++ and R. *Journal of Statistical
+Software, 77*(1), 1-17.

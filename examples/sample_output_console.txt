@@ -1,0 +1,72 @@
+Fitting 10 forests to the observed data ...
+Permutation null, round 1: 199 forests ...
+Permutation null, round 2: 199 forests ...
+Random forest DIF detection (difforest)
+1000 examinees, 20 items, groups: reference = 500, focal = 500
+Forests: ranger, 500 trees, mtry = 4; 10 observed forests, 199 permuted data sets
+Out-of-bag error (mean): 0.314
+
+   item importance baseline_rule p_adj permutation_rule
+ item01  4.832e-03           DIF 0.435                 
+ item02  2.004e-02           DIF 0.685                 
+ item03  1.978e-02           DIF 0.005              DIF
+ item04  4.599e-02           DIF 0.005              DIF
+ item05  8.161e-05               1.000                 
+ item06  5.056e-03           DIF 1.000                 
+ item07  1.450e-03               1.000                 
+ item08  4.353e-03           DIF 1.000                 
+ item09  2.811e-03           DIF 0.995                 
+ item10 -2.214e-04               1.000                 
+ item11  3.330e-03           DIF 1.000                 
+ item12  4.683e-03           DIF 1.000                 
+ item13 -1.379e-03               1.000                 
+ item14  9.993e-04               1.000                 
+ item15  3.277e-03           DIF 1.000                 
+ item16  2.111e-03           DIF 1.000                 
+ item17  1.664e-03           DIF 1.000                 
+ item18  4.736e-03           DIF 1.000                 
+ item19 -8.691e-04               1.000                 
+ item20  4.866e-03           DIF 1.000                 
+
+Baseline rule: Kraus et al. (2024), 95% intervals over 10 forests.
+Permutation rule: p (maxT) <= 0.05, groups permuted within 21 strata of the weighted score (purified).
+Items flagged by the permutation rule: item03, item04 
+Items flagged by the baseline rule:    item01, item02, item03, item04, item06, item08, item09, item11, item12, item15, item16, item17, item18, item20 
+Items on which the rules disagree:     item01, item02, item06, item08, item09, item11, item12, item15, item16, item17, item18, item20 
+Purification rounds:
+  1: item03, item04
+  2: item03, item04
+
+Other predictors (mean importance and interval):
+ predictor importance  ci_lower ci_upper
+   ability  4.345e-02  0.042190 0.044700
+ .baseline -7.628e-05 -0.001294 0.001141
+
+Mean out-of-bag error: 0.314
+
+Elapsed time: 94 seconds
+null device 
+          1 
+R version 4.3.3 (2024-02-29)
+Platform: x86_64-pc-linux-gnu (64-bit)
+Running under: Ubuntu 24.04.5 LTS
+
+Matrix products: default
+BLAS:   /usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0 
+LAPACK: /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0
+
+locale:
+[1] C
+
+time zone: Etc/UTC
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] difforest_0.1.1
+
+loaded via a namespace (and not attached):
+[1] compiler_4.3.3 Matrix_1.6-5   Rcpp_1.0.12    ranger_0.16.0  grid_4.3.3    
+[6] lattice_0.22-5
