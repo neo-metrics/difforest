@@ -47,8 +47,10 @@
 #'   finer than those of the total score;
 #'   finer strata would carry the response pattern, the studied item
 #'   included, into the null and cost power.
-#' @param n_rep Number of forests for the observed importances (Kraus et al.
-#'   used ten).
+#' @param n_rep Number of forests for the observed importances. Kraus et
+#'   al. fitted one forest and repeated the permutation importance ten times
+#'   (p. 174); difforest refits the forest each time, so the interval also
+#'   reflects variation between forests.
 #' @param n_perm Number of permuted data sets for the null.
 #' @param num_trees Trees per forest (Kraus et al. used 500).
 #' @param null_trees Trees per forest for the permuted data sets. The default

@@ -53,8 +53,10 @@ finer than those of the total score;
 finer strata would carry the response pattern, the studied item
 included, into the null and cost power.}
 
-\item{n_rep}{Number of forests for the observed importances (Kraus et al.
-used ten).}
+\item{n_rep}{Number of forests for the observed importances. Kraus et
+al. fitted one forest and repeated the permutation importance ten times
+(p. 174); difforest refits the forest each time, so the interval also
+reflects variation between forests.}
 
 \item{n_perm}{Number of permuted data sets for the null.}
 

@@ -64,7 +64,7 @@
       "Open-access article on PubMed Central (PMC2491635)."),
     r("strobl2008",
       "Strobl et al. (2008), see above.",
-      "Section 2.5",
+      "Section 2.4",
       "only within groups of observations with Z = z",
       "Model for permuting group labels only within strata of the matching score.",
       "Same article."),

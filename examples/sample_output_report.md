@@ -60,7 +60,7 @@ A flag says that group membership can be predicted from an item beyond the match
     - abstract: "While DIF detection rates were not largely affected by item impact effects, false positive rates were elevated in impact conditions." (used for: Reason for the permutation rule: false positives under impact.)
 - Strobl, C., Boulesteix, A.-L., Kneib, T., Augustin, T., & Zeileis, A. (2008). Conditional variable importance for random forests. BMC Bioinformatics, 9, 307. doi:10.1186/1471-2105-9-307
     - Section 3 (Results): "With this scheme the importance scores of the correlated predictor variables are highly overestimated." (used for: Why item importances rise with impact: items correlate with the ability that differs between groups.)
-    - Section 2.5: "only within groups of observations with Z = z" (used for: Model for permuting group labels only within strata of the matching score.)
+    - Section 2.4: "only within groups of observations with Z = z" (used for: Model for permuting group labels only within strata of the matching score.)
 - Linacre, J. M., & Wright, B. D. (1987). Item bias: Mantel-Haenszel and the Rasch model (MESA Memorandum No. 39). MESA Psychometric Laboratory, University of Chicago. ERIC ED281859.
     - p. 14: "If examinees are grouped by raw score on the test of which the item in question was a part, the arbitrary nature of the intervals may be removed." (used for: Raw-score strata as the matching criterion.)
 - Ge, Y., Dudoit, S., & Speed, T. P. (2003). Resampling-based multiple testing for microarray data analysis. TEST, 12(1), 1-77. doi:10.1007/BF02595811

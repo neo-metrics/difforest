@@ -38,7 +38,7 @@ An item is flagged when its observed importance is larger than almost all
 of the importances it gets in the shuffled data. This mirrors the
 Mantel-Haenszel idea of comparing examinees "grouped by raw score" (Linacre
 & Wright, 1987, p. 14) and the conditional permutation of Strobl et al.
-(2008, Section 2.5), which permutes "only within groups of observations
+(2008, Section 2.4), which permutes "only within groups of observations
 with Z = z".
 
 ## An example with impact
@@ -53,8 +53,10 @@ d <- sim_dif(n = c(400, 400), n_items = 12, dif_items = 1:4,
 d$dif_items
 ```
 
-The default settings follow Kraus et al. (500 trees, ten forests, mtry the
-square root of the number of predictors) and use 199 shuffled data sets.
+The defaults use 500 trees and mtry the square root of the number of
+predictors, as in Kraus et al. Kraus et al. fitted one forest and repeated
+the permutation importance ten times (p. 174); difforest fits ten forests
+by default and uses 199 shuffled data sets.
 To keep this vignette quick, the call below uses fewer.
 
 ```{r fit}
